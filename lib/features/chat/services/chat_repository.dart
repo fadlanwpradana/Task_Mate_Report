@@ -67,6 +67,13 @@ abstract class ChatRepository extends ChangeNotifier {
 
   Future<void> send(String conversationId, String text);
 
+  Future<void> sendAudio({
+    required String conversationId,
+    required String messageId,
+    required String audioUrl,
+    required int durationSeconds,
+  });
+
   /// Marks everything in the chat as seen by the user.
   Future<void> markRead(String conversationId);
 

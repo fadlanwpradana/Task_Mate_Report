@@ -73,6 +73,7 @@ class AppServices {
   /// Display name of the signed-in user, used as the author of new posts and
   /// comments. Set by the main navigation screen.
   String currentUserName = '';
+  String? currentUserPhotoUrl;
   String? currentUserId;
 }
 

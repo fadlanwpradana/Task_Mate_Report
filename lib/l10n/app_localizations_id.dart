@@ -833,6 +833,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get post => 'Postingan';
 
   @override
+  String get postUnavailable => 'Postingan tidak tersedia';
+
+  @override
+  String get postUnavailableDescription =>
+      'Postingan ini mungkin telah dihapus atau tidak lagi tersedia.';
+
+  @override
   String get comments => 'Komentar';
 
   @override
@@ -1064,6 +1071,82 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get messageHint => 'Ketik pesan...';
+
+  @override
+  String get voiceMessage => 'Pesan suara';
+
+  @override
+  String get recordVoiceMessage => 'Tahan untuk merekam pesan suara';
+
+  @override
+  String get recordingVoiceMessage => 'Merekam';
+
+  @override
+  String get recordingTooShort => 'Rekam setidaknya satu detik.';
+
+  @override
+  String get microphonePermissionDenied =>
+      'Akses mikrofon diperlukan untuk merekam pesan suara.';
+
+  @override
+  String get microphonePermissionPermanentlyDenied =>
+      'Izinkan akses mikrofon di Pengaturan untuk merekam pesan suara.';
+
+  @override
+  String get openSettings => 'Buka pengaturan';
+
+  @override
+  String get recordingStartFailed =>
+      'Rekaman tidak dapat dimulai. Silakan coba lagi.';
+
+  @override
+  String get recordingSaveFailed =>
+      'Rekaman tidak dapat diselesaikan. Silakan coba lagi.';
+
+  @override
+  String audioUploadFailed(String stage, String details) {
+    return 'Pesan suara tidak dapat dikirim (tahap: $stage; $details). Rekaman tersimpan di sini; ketuk Kirim untuk mencoba lagi.';
+  }
+
+  @override
+  String get audioNetworkFailed =>
+      'Koneksi jaringan gagal. Rekaman tersimpan di sini; sambungkan kembali lalu ketuk Kirim untuk mencoba lagi.';
+
+  @override
+  String audioCloudinaryUploadFailed(int statusCode, String message) {
+    return 'Cloudinary menolak unggahan audio (HTTP $statusCode): $message. Rekaman tersimpan untuk dicoba lagi.';
+  }
+
+  @override
+  String get audioRecordingInvalid =>
+      'File rekaman hilang atau tidak valid. Silakan rekam ulang pesan.';
+
+  @override
+  String audioFirestoreSendFailed(String code) {
+    return 'Audio berhasil diunggah, tetapi penulisan Firestore gagal ($code). Ketuk Kirim untuk mencoba lagi.';
+  }
+
+  @override
+  String get audioFirestorePermissionDenied =>
+      'Firebase menolak pesan ini. Periksa aturan chat yang diterapkan dan akses Anda ke percakapan.';
+
+  @override
+  String get sendingVoiceMessage => 'Menyimpan pesan suara...';
+
+  @override
+  String get discardRecording => 'Hapus rekaman';
+
+  @override
+  String get sendVoiceMessage => 'Kirim pesan suara';
+
+  @override
+  String get audioPlaybackFailed =>
+      'Pesan suara tidak dapat diputar. Ketuk untuk mencoba lagi.';
+
+  @override
+  String uploadingVoiceMessage(int percent) {
+    return 'Mengunggah pesan suara: $percent%';
+  }
 
   @override
   String get typing => 'sedang mengetik...';

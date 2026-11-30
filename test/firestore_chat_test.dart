@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:task_mate_v4/core/services/user_directory.dart';
@@ -133,6 +134,63 @@ void main() {
     await alice.markRead(id);
     await settle();
     expect(bobsReceipts(), [true, true]);
+  });
+
+  test('audio messages use the same conversation and are idempotent', () async {
+    final id = await alice.startChat(
+      email: 'bob@campus.ac.id',
+      firstMessage: 'Hello',
+    );
+    await bob.markRead(id);
+    alice.openRoom(id);
+    bob.openRoom(id);
+    const messageId = 'audio-message-1';
+    const audioUrl =
+        'https://res.cloudinary.com/mr5ddhj5/video/upload/voice.m4a';
+
+    await alice.sendAudio(
+      conversationId: id,
+      messageId: messageId,
+      audioUrl: audioUrl,
+      durationSeconds: 12,
+    );
+    await alice.sendAudio(
+      conversationId: id,
+      messageId: messageId,
+      audioUrl: audioUrl,
+      durationSeconds: 12,
+    );
+    await settle();
+
+    final stored = await db.doc('conversations/$id/messages/$messageId').get();
+    final data = stored.data()!;
+    expect(
+      data.keys,
+      unorderedEquals([
+        'id',
+        'senderId',
+        'type',
+        'audioUrl',
+        'audioDurationSeconds',
+        'sentAt',
+      ]),
+    );
+    expect(data['id'], isA<String>());
+    expect(data['id'], messageId);
+    expect(data['senderId'], isA<String>());
+    expect(data['senderId'], 'alice');
+    expect(data['type'], isA<String>());
+    expect(data['type'], 'audio');
+    expect(data['audioUrl'], isA<String>());
+    expect(data['audioUrl'], audioUrl);
+    expect(data['audioDurationSeconds'], isA<int>());
+    expect(data['sentAt'], isA<Timestamp>());
+    expect(
+      bob.byId(id)!.messages.where((m) => m.type.name == 'audio'),
+      hasLength(1),
+    );
+    expect(bob.unreadCount(bob.byId(id)!), 1);
+    expect(alice.byId(id)!.latest!.type.name, 'audio');
   });
 
   test('typing shows for the other person only', () async {

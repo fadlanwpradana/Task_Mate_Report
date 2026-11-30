@@ -1,0 +1,13 @@
+{
+  "name": "task-mate-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:firestore-rules": "firebase emulators:exec --only firestore --project demo-task-mate-rules \"node --test test/firestore_rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.37.0"
+  }
+}

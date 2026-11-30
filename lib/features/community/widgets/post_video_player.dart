@@ -148,6 +148,20 @@ class _CommunityInlineVideoState extends State<CommunityInlineVideo> {
               children: [
                 widget.videoViewBuilder?.call(widget.controller) ??
                     VideoPlayer(widget.controller),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 8,
+                  child: VideoProgressIndicator(
+                    widget.controller,
+                    allowScrubbing: true,
+                    colors: VideoProgressColors(
+                      playedColor: Theme.of(context).colorScheme.primary,
+                      bufferedColor: Colors.white54,
+                      backgroundColor: Colors.white24,
+                    ),
+                  ),
+                ),
                 Center(
                   child: IconButton.filled(
                     tooltip: value.isPlaying ? l10n.pauseVideo : l10n.playVideo,

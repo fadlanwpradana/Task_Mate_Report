@@ -312,6 +312,8 @@
   "requiredField": "Bagian ini wajib diisi.",
 
   "post": "Postingan",
+  "postUnavailable": "Postingan tidak tersedia",
+  "postUnavailableDescription": "Postingan ini mungkin telah dihapus atau tidak lagi tersedia.",
   "comments": "Komentar",
   "noComments": "Belum ada komentar. Mulai percakapan!",
   "writeComment": "Tulis komentar...",
@@ -390,6 +392,60 @@
   "youPrefix": "Kamu: {text}",
   "senderPrefix": "{name}: {text}",
   "messageHint": "Ketik pesan...",
+  "voiceMessage": "Pesan suara",
+  "recordVoiceMessage": "Tahan untuk merekam pesan suara",
+  "recordingVoiceMessage": "Merekam",
+  "recordingTooShort": "Rekam setidaknya satu detik.",
+  "microphonePermissionDenied": "Akses mikrofon diperlukan untuk merekam pesan suara.",
+  "microphonePermissionPermanentlyDenied": "Izinkan akses mikrofon di Pengaturan untuk merekam pesan suara.",
+  "openSettings": "Buka pengaturan",
+  "recordingStartFailed": "Rekaman tidak dapat dimulai. Silakan coba lagi.",
+  "recordingSaveFailed": "Rekaman tidak dapat diselesaikan. Silakan coba lagi.",
+  "audioUploadFailed": "Pesan suara tidak dapat dikirim (tahap: {stage}; {details}). Rekaman tersimpan di sini; ketuk Kirim untuk mencoba lagi.",
+  "@audioUploadFailed": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNetworkFailed": "Koneksi jaringan gagal. Rekaman tersimpan di sini; sambungkan kembali lalu ketuk Kirim untuk mencoba lagi.",
+  "audioCloudinaryUploadFailed": "Cloudinary menolak unggahan audio (HTTP {statusCode}): {message}. Rekaman tersimpan untuk dicoba lagi.",
+  "@audioCloudinaryUploadFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "audioRecordingInvalid": "File rekaman hilang atau tidak valid. Silakan rekam ulang pesan.",
+  "audioFirestoreSendFailed": "Audio berhasil diunggah, tetapi penulisan Firestore gagal ({code}). Ketuk Kirim untuk mencoba lagi.",
+  "@audioFirestoreSendFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "audioFirestorePermissionDenied": "Firebase menolak pesan ini. Periksa aturan chat yang diterapkan dan akses Anda ke percakapan.",
+  "sendingVoiceMessage": "Menyimpan pesan suara...",
+  "discardRecording": "Hapus rekaman",
+  "sendVoiceMessage": "Kirim pesan suara",
+  "audioPlaybackFailed": "Pesan suara tidak dapat diputar. Ketuk untuk mencoba lagi.",
+  "uploadingVoiceMessage": "Mengunggah pesan suara: {percent}%",
+  "@uploadingVoiceMessage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "typing": "sedang mengetik...",
   "userTyping": "{name} sedang mengetik...",
   "yesterday": "Kemarin",

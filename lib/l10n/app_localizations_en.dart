@@ -861,6 +861,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get post => 'Post';
 
   @override
+  String get postUnavailable => 'Post unavailable';
+
+  @override
+  String get postUnavailableDescription =>
+      'This post may have been deleted or is no longer available.';
+
+  @override
   String get comments => 'Comments';
 
   @override
@@ -1104,6 +1111,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageHint => 'Type a message...';
+
+  @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get recordVoiceMessage => 'Hold to record a voice message';
+
+  @override
+  String get recordingVoiceMessage => 'Recording';
+
+  @override
+  String get recordingTooShort => 'Record for at least one second.';
+
+  @override
+  String get microphonePermissionDenied =>
+      'Microphone access is needed to record a voice message.';
+
+  @override
+  String get microphonePermissionPermanentlyDenied =>
+      'Allow microphone access in Settings to record voice messages.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get recordingStartFailed =>
+      'Could not start recording. Please try again.';
+
+  @override
+  String get recordingSaveFailed =>
+      'Could not finish the recording. Please try again.';
+
+  @override
+  String audioUploadFailed(String stage, String details) {
+    return 'Could not send the voice message (stage: $stage; $details). Your recording is saved here; tap Send to retry.';
+  }
+
+  @override
+  String get audioNetworkFailed =>
+      'Network connection failed. Your recording is saved here; reconnect and tap Send to retry.';
+
+  @override
+  String audioCloudinaryUploadFailed(int statusCode, String message) {
+    return 'Cloudinary rejected the audio upload (HTTP $statusCode): $message. Your recording is saved for retry.';
+  }
+
+  @override
+  String get audioRecordingInvalid =>
+      'The recording file is missing or invalid. Please record the message again.';
+
+  @override
+  String audioFirestoreSendFailed(String code) {
+    return 'Your audio was uploaded, but the Firestore write failed ($code). Tap Send to retry.';
+  }
+
+  @override
+  String get audioFirestorePermissionDenied =>
+      'Firebase denied this message. Check the deployed chat rules and your conversation access.';
+
+  @override
+  String get sendingVoiceMessage => 'Saving voice message...';
+
+  @override
+  String get discardRecording => 'Discard recording';
+
+  @override
+  String get sendVoiceMessage => 'Send voice message';
+
+  @override
+  String get audioPlaybackFailed =>
+      'Could not play this voice message. Tap to retry.';
+
+  @override
+  String uploadingVoiceMessage(int percent) {
+    return 'Uploading voice message: $percent%';
+  }
 
   @override
   String get typing => 'typing...';

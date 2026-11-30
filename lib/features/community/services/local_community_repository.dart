@@ -69,6 +69,7 @@ class LocalCommunityRepository extends CommunityRepository {
       PostModel(
         id: postId ?? post.id,
         authorId: post.authorId ?? meId,
+        authorPhotoUrl: post.authorPhotoUrl,
         authorName: post.authorName,
         authorSubtitle: post.authorSubtitle,
         communityId: post.communityId,

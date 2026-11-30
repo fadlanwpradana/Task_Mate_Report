@@ -14,7 +14,9 @@ import 'chat_repository.dart';
 ///   lastMessage, updatedAt, and per-member `unread`, `lastReadAt`, `typing`
 ///   maps. One-on-one chats use the id `direct_<uidA>_<uidB>` (sorted) so
 ///   there is only ever one per pair.
-/// * `conversations/{id}/messages/{id}`: senderId, text, sentAt.
+/// * `conversations/{id}/messages/{id}`: text messages use senderId, text,
+///   sentAt; audio messages use senderId, type, audioUrl,
+///   audioDurationSeconds, sentAt.
 class FirestoreChatRepository extends ChatRepository {
   FirestoreChatRepository({
     FirebaseFirestore? firestore,
@@ -250,6 +252,93 @@ class FirestoreChatRepository extends ChatRepository {
   }
 
   @override
+  Future<void> sendAudio({
+    required String conversationId,
+    required String messageId,
+    required String audioUrl,
+    required int durationSeconds,
+  }) async {
+    final uri = Uri.tryParse(audioUrl);
+    if (messageId.isEmpty ||
+        uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        durationSeconds < 1 ||
+        durationSeconds > 60) {
+      throw const FormatException('Invalid audio message.');
+    }
+
+    final conversationRef = _chats.doc(conversationId);
+    final messageRef = conversationRef.collection('messages').doc(messageId);
+    var transactionStage = 'starting transaction';
+    try {
+      await _db.runTransaction((transaction) async {
+        transactionStage = 'reading message document';
+        final existing = await transaction.get(messageRef);
+        if (existing.exists) {
+          final data = existing.data();
+          if (data?['senderId'] != meId || data?['type'] != 'audio') {
+            throw StateError('Message id $messageId is already in use.');
+          }
+          return;
+        }
+
+        transactionStage = 'reading conversation membership';
+        final conversation = await transaction.get(conversationRef);
+        if (!conversation.exists) {
+          throw StateError('Conversation $conversationId no longer exists.');
+        }
+        final members =
+            (conversation.data()?['memberIds'] as List<dynamic>? ?? [])
+                .cast<String>();
+
+        transactionStage = 'writing audio message and conversation summary';
+        transaction.set(messageRef, {
+          'id': messageId,
+          'senderId': meId,
+          'type': ChatMessageType.audio.name,
+          'audioUrl': audioUrl,
+          'audioDurationSeconds': durationSeconds,
+          'sentAt': FieldValue.serverTimestamp(),
+        });
+        transaction.update(conversationRef, {
+          'lastMessage': {
+            'senderId': meId,
+            'type': ChatMessageType.audio.name,
+            'text': '',
+            'audioDurationSeconds': durationSeconds,
+            'sentAt': FieldValue.serverTimestamp(),
+          },
+          'updatedAt': FieldValue.serverTimestamp(),
+          'unread.$meId': 0,
+          'lastReadAt.$meId': FieldValue.serverTimestamp(),
+          'typing.$meId': FieldValue.delete(),
+          for (final id in members)
+            if (id != meId) 'unread.$id': FieldValue.increment(1),
+        });
+      });
+    } on FirebaseException catch (error, stackTrace) {
+      debugPrint(
+        'Firestore audio write failed: stage=$transactionStage '
+        'code=${error.code} message=${error.message}',
+      );
+      if (kDebugMode) debugPrintStack(stackTrace: stackTrace);
+      rethrow;
+    } catch (error, stackTrace) {
+      debugPrint(
+        'Firestore audio write failed: stage=$transactionStage '
+        'errorType=${error.runtimeType}',
+      );
+      if (kDebugMode) {
+        debugPrint('Firestore audio write exception: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
+      rethrow;
+    }
+    _lastTypingSent.remove(conversationId);
+  }
+
+  @override
   Future<void> markRead(String conversationId) async {
     final conversation = byId(conversationId);
     if (conversation == null || unreadCount(conversation) == 0) return;
@@ -288,6 +377,13 @@ class FirestoreChatRepository extends ChatRepository {
                   id: doc.id,
                   senderId: doc.data()['senderId'] as String? ?? '',
                   text: doc.data()['text'] as String? ?? '',
+                  type: ChatMessageType.values.firstWhere(
+                    (type) => type.name == doc.data()['type'],
+                    orElse: () => ChatMessageType.text,
+                  ),
+                  audioUrl: doc.data()['audioUrl'] as String?,
+                  audioDurationSeconds:
+                      (doc.data()['audioDurationSeconds'] as num?)?.toInt(),
                   // Pending server timestamps are null until confirmed.
                   sentAt: _time(doc.data()['sentAt']) ?? DateTime.now(),
                 ),
@@ -341,6 +437,12 @@ class FirestoreChatRepository extends ChatRepository {
               id: 'last',
               senderId: last['senderId'] as String? ?? '',
               text: last['text'] as String? ?? '',
+              type: ChatMessageType.values.firstWhere(
+                (type) => type.name == last['type'],
+                orElse: () => ChatMessageType.text,
+              ),
+              audioDurationSeconds: (last['audioDurationSeconds'] as num?)
+                  ?.toInt(),
               sentAt: _time(last['sentAt']) ?? DateTime.now(),
             )
           : null,

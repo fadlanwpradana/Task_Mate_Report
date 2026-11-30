@@ -13,6 +13,7 @@ class PostModel {
     required this.body,
     required this.createdAt,
     this.authorId,
+    this.authorPhotoUrl,
     this.authorSubtitle = '',
     this.communityId,
     this.tags = const [],
@@ -31,6 +32,7 @@ class PostModel {
 
   /// Account that wrote the post; used to start a chat with them.
   final String? authorId;
+  final String? authorPhotoUrl;
   final String authorName;
   final String authorSubtitle;
   final String? communityId;
@@ -78,6 +80,7 @@ class PostModel {
     return PostModel(
       id: id,
       authorId: authorId,
+      authorPhotoUrl: authorPhotoUrl,
       authorName: authorName,
       authorSubtitle: authorSubtitle,
       communityId: communityId,
@@ -103,6 +106,7 @@ class PostModel {
   Map<String, dynamic> toJson() => {
     'id': id,
     'authorId': authorId,
+    if (authorPhotoUrl != null) 'authorPhotoUrl': authorPhotoUrl,
     'authorName': authorName,
     'authorSubtitle': authorSubtitle,
     'communityId': communityId,
@@ -129,6 +133,7 @@ class PostModel {
     return PostModel(
       id: json['id'] as String,
       authorId: json['authorId'] as String?,
+      authorPhotoUrl: json['authorPhotoUrl'] as String?,
       authorName: json['authorName'] as String,
       authorSubtitle: json['authorSubtitle'] as String? ?? '',
       communityId: json['communityId'] as String?,

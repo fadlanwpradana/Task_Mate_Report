@@ -106,6 +106,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final chat = services.chat;
     final community = services.community;
     final user = widget.user;
+    services.currentUserPhotoUrl = user?.photoURL;
     if (user == null || !services.online) {
       services.currentUserId = services.online
           ? null
