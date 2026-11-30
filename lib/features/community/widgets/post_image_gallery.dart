@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 
 class PostImageGallery extends StatefulWidget {
-  const PostImageGallery({required this.imageUrls, super.key});
+  const PostImageGallery({
+    required this.imageUrls,
+    this.imageFit = BoxFit.cover,
+    this.enableFullscreen = true,
+    super.key,
+  });
 
   final List<String> imageUrls;
+  final BoxFit imageFit;
+  final bool enableFullscreen;
 
   @override
   State<PostImageGallery> createState() => _PostImageGalleryState();
@@ -29,7 +36,10 @@ class _PostImageGalleryState extends State<PostImageGallery> {
                 onPageChanged: (page) => setState(() => _currentPage = page),
                 itemBuilder: (context, index) => _PostNetworkImage(
                   url: widget.imageUrls[index],
-                  onTap: () => _openViewer(context, index),
+                  fit: widget.imageFit,
+                  onTap: widget.enableFullscreen
+                      ? () => _openViewer(context, index)
+                      : null,
                 ),
               ),
               if (widget.imageUrls.length > 1)
@@ -76,9 +86,10 @@ class _PostImageGalleryState extends State<PostImageGallery> {
 }
 
 class _PostNetworkImage extends StatelessWidget {
-  const _PostNetworkImage({required this.url, this.onTap});
+  const _PostNetworkImage({required this.url, required this.fit, this.onTap});
 
   final String url;
+  final BoxFit fit;
   final VoidCallback? onTap;
 
   @override
@@ -89,7 +100,7 @@ class _PostNetworkImage extends StatelessWidget {
         onTap: onTap,
         child: Image.network(
           url,
-          fit: BoxFit.cover,
+          fit: fit,
           loadingBuilder: (context, child, progress) {
             if (progress == null) return child;
             final total = progress.expectedTotalBytes;

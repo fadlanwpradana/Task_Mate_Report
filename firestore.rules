@@ -296,12 +296,35 @@ service cloud.firestore {
           return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
         }
 
+        function validAudioMessage(data) {
+          return data.keys().hasOnly([
+              'id', 'senderId', 'type', 'audioUrl',
+              'audioDurationSeconds', 'sentAt'
+            ])
+            && data.id == messageId
+            && data.senderId == request.auth.uid
+            && data.type == 'audio'
+            && isText(data.audioUrl, 1, 2048)
+            && data.audioUrl.matches('https://res\\.cloudinary\\.com/.*')
+            && data.audioDurationSeconds is int
+            && data.audioDurationSeconds >= 1
+            && data.audioDurationSeconds <= 60
+            && data.sentAt == request.time;
+        }
+
         allow read: if isMember(conversation());
         allow create: if isMember(conversation())
-          && request.resource.data.keys().hasOnly(['senderId', 'text', 'sentAt'])
           && request.resource.data.senderId == request.auth.uid
-          && isText(request.resource.data.text, 1, 2000)
-          && request.resource.data.sentAt == request.time;
+          && request.resource.data.sentAt == request.time
+          && (
+            (
+              request.resource.data.keys().hasOnly([
+                'senderId', 'text', 'sentAt'
+              ])
+              && isText(request.resource.data.text, 1, 2000)
+            )
+            || validAudioMessage(request.resource.data)
+          );
         allow update, delete: if false;
       }
     }

@@ -8,11 +8,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/comment_model.dart';
+import '../../../models/post_model.dart';
 import '../../../shared/widgets/common_widgets.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../../chat/screens/chat_room_screen.dart';
 import '../services/community_repository.dart';
 import '../widgets/post_card.dart';
 import '../widgets/post_image_gallery.dart';
+import '../widgets/post_video_player.dart';
 
 class PostDetailScreen extends StatefulWidget {
   const PostDetailScreen({required this.postId, super.key});
@@ -105,7 +108,16 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       listenable: repository,
       builder: (context, _) {
         final post = repository.postById(widget.postId);
-        if (post == null) return Scaffold(appBar: AppBar());
+        if (post == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.post)),
+            body: EmptyState(
+              title: l10n.postUnavailable,
+              description: l10n.postUnavailableDescription,
+              icon: Icons.article_outlined,
+            ),
+          );
+        }
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.post),
@@ -127,8 +139,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               Text(post.title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 10),
               Text(post.body, style: const TextStyle(height: 1.5)),
-              if (post.imageUrls.isNotEmpty)
-                PostImageGallery(imageUrls: post.imageUrls),
+              if (post.resolvedMediaType == PostMediaType.video)
+                PostVideoPlayer(videoUrl: post.videoUrl ?? '')
+              else if (post.imageUrls.isNotEmpty)
+                PostImageGallery(
+                  imageUrls: post.imageUrls,
+                  imageFit: BoxFit.contain,
+                ),
               if (post.tags.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 TagWrap(tags: post.tags),

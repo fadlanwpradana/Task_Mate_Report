@@ -54,7 +54,10 @@ class PostCard extends StatelessWidget {
               if (post.resolvedMediaType == PostMediaType.video)
                 PostVideoPlayer(videoUrl: post.videoUrl ?? '')
               else if (post.imageUrls.isNotEmpty)
-                PostImageGallery(imageUrls: post.imageUrls),
+                PostImageGallery(
+                  imageUrls: post.imageUrls,
+                  enableFullscreen: false,
+                ),
               if (post.tags.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 TagWrap(tags: post.tags),
@@ -88,7 +91,7 @@ class PostHeader extends StatelessWidget {
     final time = FormatUtils.timeAgo(context, post.createdAt);
     return Row(
       children: [
-        InitialsAvatar(name: post.authorName),
+        _PostAuthorAvatar(post: post),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -113,6 +116,32 @@ class PostHeader extends StatelessWidget {
         ),
         PostOptionsMenu(post: post, popAfterDelete: popAfterDelete),
       ],
+    );
+  }
+}
+
+class _PostAuthorAvatar extends StatelessWidget {
+  const _PostAuthorAvatar({required this.post});
+
+  final PostModel post;
+
+  @override
+  Widget build(BuildContext context) {
+    final photoUrl = post.authorPhotoUrl;
+    if (photoUrl == null || photoUrl.trim().isEmpty) {
+      return InitialsAvatar(name: post.authorName);
+    }
+    return ClipOval(
+      child: Image.network(
+        photoUrl,
+        width: 40,
+        height: 40,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            InitialsAvatar(name: post.authorName),
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : InitialsAvatar(name: post.authorName),
+      ),
     );
   }
 }

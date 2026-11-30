@@ -46,8 +46,10 @@ Firestore layout (enforced by `firestore.rules`):
 - `emailIndex/{email}`: exact email → user. Readable only by document id.
 - `conversations/{id}`: members, names, last message, unread / read / typing
   state. Only members can read or update; membership can't be changed.
-- `conversations/{id}/messages/{id}`: only members can read; messages can't be
-  edited, deleted, or sent as someone else.
+- `conversations/{id}/messages/{id}`: only members can read; text messages
+  retain the existing `senderId`, `text`, `sentAt` fields. Audio messages use
+  `id`, `senderId`, `type: audio`, `audioUrl`, `audioDurationSeconds`, and
+  `sentAt`. Messages can't be edited, deleted, or sent as someone else.
 
 ## Firebase configuration
 
@@ -70,6 +72,9 @@ After changing security rules or indexes, deploy them:
 firebase deploy --only firestore
 ```
 
+Voice messages require the audio-message branch in `firestore.rules` to be
+deployed; older text-only message rules will reject audio message documents.
+
 Community image and video uploads use Cloudinary's unsigned preset
 `taskmate_upload` in folder `taskmate` (cloud `mr5ddhj5`). The preset must allow
 both image and MP4/video formats. The app allows up to four images or one MP4
@@ -87,6 +92,44 @@ safe media policy is verified.
 The Flutter client does not include a Cloudinary API secret and does not delete
 Cloudinary assets. Deleting a post removes its Firestore document, but its
 Cloudinary media may remain until a trusted signed backend handles cleanup.
+
+### Voice messages in chat
+
+Chat voice messages use the `record`, `just_audio`, and `permission_handler`
+packages. Recording starts only after the user presses and holds the microphone
+button and grants microphone permission. Releasing the button finishes the
+recording; recordings stop automatically at 60 seconds. Audio is encoded as
+AAC-LC in an `.m4a` file, uploaded as an unsigned multipart request to
+Cloudinary's `video/upload` endpoint, and played from its secure URL. There is
+no speech recognition and no Firebase Storage use.
+
+Android declares `RECORD_AUDIO` in
+`android/app/src/main/AndroidManifest.xml`. iOS uses
+`NSMicrophoneUsageDescription` in `ios/Runner/Info.plist`. Neither platform
+requests microphone access until recording is initiated.
+
+The existing unsigned Cloudinary preset `taskmate_upload` must allow M4A/AAC
+audio formats and permit uploads through the `video/upload` endpoint, in the
+`taskmate` folder on cloud `mr5ddhj5`. Verify the preset's allowed formats in
+Cloudinary and include `m4a` (and `aac` if required by the account). The
+repository does not have access to preset settings, so acceptance of M4A audio
+must be confirmed in the Cloudinary dashboard. Do not add a Cloudinary API
+secret to the Flutter app.
+
+To test on a real device, install and sign in on two devices or accounts, open
+the same private chat, hold the microphone button to record a short message,
+release it, preview it, then send it. Confirm the recipient sees and can play
+the message, and test recording cancellation, denying microphone permission,
+re-enabling it in Settings, and a failed upload with network access disabled.
+For an Android emulator, enable host microphone input in the AVD's Extended
+Controls (if available) and grant microphone access to the emulator app; some
+emulator images do not expose an input device, so verify capture on a physical
+phone as well.
+Automated tests use a mocked HTTP client and Firestore emulator substitute;
+they do not exercise a physical microphone, Cloudinary account, or native audio
+playback. Uploaded Cloudinary files may be orphaned if Firestore saving fails;
+deleting media requires a trusted signed backend and is not supported by the
+client.
 
 ## Technology and project status
 

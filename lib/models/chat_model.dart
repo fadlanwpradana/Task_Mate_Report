@@ -21,6 +21,9 @@ class ChatMessage {
     required this.senderId,
     required this.text,
     required this.sentAt,
+    this.type = ChatMessageType.text,
+    this.audioUrl,
+    this.audioDurationSeconds,
     this.isRead = false,
   });
 
@@ -28,6 +31,9 @@ class ChatMessage {
   final String senderId;
   final String text;
   final DateTime sentAt;
+  final ChatMessageType type;
+  final String? audioUrl;
+  final int? audioDurationSeconds;
 
   /// For the user's own messages: whether the other side has read it.
   final bool isRead;
@@ -37,6 +43,9 @@ class ChatMessage {
     senderId: senderId,
     text: text,
     sentAt: sentAt,
+    type: type,
+    audioUrl: audioUrl,
+    audioDurationSeconds: audioDurationSeconds,
     isRead: true,
   );
 
@@ -46,18 +55,31 @@ class ChatMessage {
     'text': text,
     'sentAt': sentAt.toIso8601String(),
     'isRead': isRead,
+    if (type == ChatMessageType.audio) ...{
+      'type': type.name,
+      'audioUrl': audioUrl,
+      'audioDurationSeconds': audioDurationSeconds,
+    },
   };
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
       id: json['id'] as String,
       senderId: json['senderId'] as String,
-      text: json['text'] as String,
+      text: json['text'] as String? ?? '',
       sentAt: DateTime.parse(json['sentAt'] as String),
+      type: ChatMessageType.values.firstWhere(
+        (type) => type.name == json['type'],
+        orElse: () => ChatMessageType.text,
+      ),
+      audioUrl: json['audioUrl'] as String?,
+      audioDurationSeconds: (json['audioDurationSeconds'] as num?)?.toInt(),
       isRead: json['isRead'] as bool? ?? false,
     );
   }
 }
+
+enum ChatMessageType { text, audio }
 
 /// A one-on-one chat or a group chat.
 class Conversation {

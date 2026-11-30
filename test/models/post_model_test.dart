@@ -20,6 +20,7 @@ void main() {
     test('round-trips image URLs and the stored comment count', () {
       final post = PostModel(
         id: 'post-2',
+        authorPhotoUrl: 'https://example.test/ari.jpg',
         authorName: 'Ari',
         type: PostType.question,
         title: 'Question',
@@ -32,6 +33,7 @@ void main() {
       final restored = PostModel.fromJson(post.toJson());
 
       expect(restored.id, post.id);
+      expect(restored.authorPhotoUrl, post.authorPhotoUrl);
       expect(restored.imageUrls, post.imageUrls);
       expect(restored.totalComments, 3);
     });

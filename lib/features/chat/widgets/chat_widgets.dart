@@ -31,14 +31,17 @@ abstract final class ChatText {
     if (last == null) {
       return conversation.isGroup ? l10n.groupCreatedNote : '';
     }
-    if (last.senderId == chat.meId) return l10n.youPrefix(last.text);
+    final text = last.type == ChatMessageType.audio
+        ? l10n.voiceMessage
+        : last.text;
+    if (last.senderId == chat.meId) return l10n.youPrefix(text);
     if (conversation.isGroup) {
       return l10n.senderPrefix(
         firstName(chat, conversation, last.senderId),
-        last.text,
+        text,
       );
     }
-    return last.text;
+    return text;
   }
 
   /// "14.05", "Yesterday", or "12 Oct" for the chat list.

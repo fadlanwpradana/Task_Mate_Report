@@ -1580,6 +1580,18 @@ abstract class AppLocalizations {
   /// **'Post'**
   String get post;
 
+  /// No description provided for @postUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Post unavailable'**
+  String get postUnavailable;
+
+  /// No description provided for @postUnavailableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This post may have been deleted or is no longer available.'**
+  String get postUnavailableDescription;
+
   /// No description provided for @comments.
   ///
   /// In en, this message translates to:
@@ -2017,6 +2029,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type a message...'**
   String get messageHint;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessage;
+
+  /// No description provided for @recordVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record a voice message'**
+  String get recordVoiceMessage;
+
+  /// No description provided for @recordingVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get recordingVoiceMessage;
+
+  /// No description provided for @recordingTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Record for at least one second.'**
+  String get recordingTooShort;
+
+  /// No description provided for @microphonePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed to record a voice message.'**
+  String get microphonePermissionDenied;
+
+  /// No description provided for @microphonePermissionPermanentlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access in Settings to record voice messages.'**
+  String get microphonePermissionPermanentlyDenied;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @recordingStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start recording. Please try again.'**
+  String get recordingStartFailed;
+
+  /// No description provided for @recordingSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not finish the recording. Please try again.'**
+  String get recordingSaveFailed;
+
+  /// No description provided for @audioUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the voice message (stage: {stage}; {details}). Your recording is saved here; tap Send to retry.'**
+  String audioUploadFailed(String stage, String details);
+
+  /// No description provided for @audioNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Network connection failed. Your recording is saved here; reconnect and tap Send to retry.'**
+  String get audioNetworkFailed;
+
+  /// No description provided for @audioCloudinaryUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudinary rejected the audio upload (HTTP {statusCode}): {message}. Your recording is saved for retry.'**
+  String audioCloudinaryUploadFailed(int statusCode, String message);
+
+  /// No description provided for @audioRecordingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording file is missing or invalid. Please record the message again.'**
+  String get audioRecordingInvalid;
+
+  /// No description provided for @audioFirestoreSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your audio was uploaded, but the Firestore write failed ({code}). Tap Send to retry.'**
+  String audioFirestoreSendFailed(String code);
+
+  /// No description provided for @audioFirestorePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase denied this message. Check the deployed chat rules and your conversation access.'**
+  String get audioFirestorePermissionDenied;
+
+  /// No description provided for @sendingVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving voice message...'**
+  String get sendingVoiceMessage;
+
+  /// No description provided for @discardRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard recording'**
+  String get discardRecording;
+
+  /// No description provided for @sendVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice message'**
+  String get sendVoiceMessage;
+
+  /// No description provided for @audioPlaybackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this voice message. Tap to retry.'**
+  String get audioPlaybackFailed;
+
+  /// No description provided for @uploadingVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading voice message: {percent}%'**
+  String uploadingVoiceMessage(int percent);
 
   /// No description provided for @typing.
   ///

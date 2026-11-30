@@ -211,6 +211,7 @@ class FirestoreCommunityRepository extends CommunityRepository {
       ..set(ref, {
         'authorId': uid,
         'authorName': post.authorName,
+        if (post.authorPhotoUrl != null) 'authorPhotoUrl': post.authorPhotoUrl,
         'authorSubtitle': post.authorSubtitle,
         'communityId': post.communityId,
         'visibility': community?['isPrivate'] == true ? 'private' : 'public',
@@ -503,6 +504,7 @@ class FirestoreCommunityRepository extends CommunityRepository {
     return PostModel(
       id: id,
       authorId: data['authorId'] as String?,
+      authorPhotoUrl: data['authorPhotoUrl'] as String?,
       authorName: data['authorName'] as String? ?? '',
       authorSubtitle: data['authorSubtitle'] as String? ?? '',
       communityId: data['communityId'] as String?,

@@ -246,6 +246,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         PostModel(
           id: postId,
           authorName: services.currentUserName,
+          authorPhotoUrl: services.currentUserPhotoUrl,
           communityId: _communityId,
           type: _type,
           title: _titleController.text.trim(),

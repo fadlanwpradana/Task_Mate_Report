@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Task Mate uses the camera to add photos to community posts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Task Mate uses the microphone only when you hold the voice message button to record an audio message.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Task Mate uses your photo library to add images and videos to community posts.</string>
 	<key>LSRequiresIPhoneOS</key>

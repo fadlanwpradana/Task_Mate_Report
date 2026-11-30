@@ -333,6 +333,8 @@
   "requiredField": "This field is required.",
 
   "post": "Post",
+  "postUnavailable": "Post unavailable",
+  "postUnavailableDescription": "This post may have been deleted or is no longer available.",
   "comments": "Comments",
   "noComments": "No comments yet. Start the conversation!",
   "writeComment": "Write a comment...",
@@ -416,6 +418,60 @@
   "senderPrefix": "{name}: {text}",
   "@senderPrefix": {"placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "messageHint": "Type a message...",
+  "voiceMessage": "Voice message",
+  "recordVoiceMessage": "Hold to record a voice message",
+  "recordingVoiceMessage": "Recording",
+  "recordingTooShort": "Record for at least one second.",
+  "microphonePermissionDenied": "Microphone access is needed to record a voice message.",
+  "microphonePermissionPermanentlyDenied": "Allow microphone access in Settings to record voice messages.",
+  "openSettings": "Open settings",
+  "recordingStartFailed": "Could not start recording. Please try again.",
+  "recordingSaveFailed": "Could not finish the recording. Please try again.",
+  "audioUploadFailed": "Could not send the voice message (stage: {stage}; {details}). Your recording is saved here; tap Send to retry.",
+  "@audioUploadFailed": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNetworkFailed": "Network connection failed. Your recording is saved here; reconnect and tap Send to retry.",
+  "audioCloudinaryUploadFailed": "Cloudinary rejected the audio upload (HTTP {statusCode}): {message}. Your recording is saved for retry.",
+  "@audioCloudinaryUploadFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "audioRecordingInvalid": "The recording file is missing or invalid. Please record the message again.",
+  "audioFirestoreSendFailed": "Your audio was uploaded, but the Firestore write failed ({code}). Tap Send to retry.",
+  "@audioFirestoreSendFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "audioFirestorePermissionDenied": "Firebase denied this message. Check the deployed chat rules and your conversation access.",
+  "sendingVoiceMessage": "Saving voice message...",
+  "discardRecording": "Discard recording",
+  "sendVoiceMessage": "Send voice message",
+  "audioPlaybackFailed": "Could not play this voice message. Tap to retry.",
+  "uploadingVoiceMessage": "Uploading voice message: {percent}%",
+  "@uploadingVoiceMessage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "typing": "typing...",
   "userTyping": "{name} is typing...",
   "@userTyping": {"placeholders": {"name": {"type": "String"}}},

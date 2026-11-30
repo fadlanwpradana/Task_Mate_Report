@@ -224,6 +224,54 @@ class LocalChatRepository extends ChatRepository {
   }
 
   @override
+  Future<void> sendAudio({
+    required String conversationId,
+    required String messageId,
+    required String audioUrl,
+    required int durationSeconds,
+  }) async {
+    final conversation = byId(conversationId);
+    if (conversation == null) {
+      throw StateError('Conversation $conversationId no longer exists.');
+    }
+    if (durationSeconds < 1 || durationSeconds > 60) {
+      throw const FormatException('Invalid audio message duration.');
+    }
+    final existingIndex = conversation.messages.indexWhere(
+      (message) => message.id == messageId,
+    );
+    if (existingIndex >= 0) {
+      final existing = conversation.messages[existingIndex];
+      if (existing.senderId != _meId ||
+          existing.type != ChatMessageType.audio) {
+        throw StateError('Message id $messageId is already in use.');
+      }
+      return;
+    }
+
+    final now = DateTime.now();
+    _replace(
+      conversation.copyWith(
+        messages: [
+          ...conversation.messages,
+          ChatMessage(
+            id: messageId,
+            senderId: _meId,
+            text: '',
+            sentAt: now,
+            type: ChatMessageType.audio,
+            audioUrl: audioUrl,
+            audioDurationSeconds: durationSeconds,
+          ),
+        ],
+        lastReadAt: now,
+      ),
+    );
+    await _save();
+    _simulateReply(conversationId);
+  }
+
+  @override
   Future<void> markRead(String conversationId) async {
     final conversation = byId(conversationId);
     if (conversation == null || unreadCount(conversation) == 0) return;
