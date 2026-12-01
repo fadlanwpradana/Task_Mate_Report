@@ -49,6 +49,75 @@ void main() {
     expect(details, isNot(contains(r'C:\Users\private')));
   });
 
+  test('accepts Cloudinary MP4 container metadata for an M4A audio upload', () async {
+    final uploadedUrl =
+        'https://res.cloudinary.com/${CloudinaryService.cloudName}/video/upload/v1/taskmate/voice.mp4';
+    final client = MockClient((_) async {
+      return http.Response(
+        jsonEncode({
+          'resource_type': 'video',
+          'format': 'mp4',
+          'bytes': 12,
+          'secure_url': uploadedUrl,
+        }),
+        200,
+      );
+    });
+    final delivery = AudioMessageDelivery(
+      conversationId: 'direct_alice_bob',
+      messageId: 'audio-mp4-container',
+      senderId: 'alice',
+      file: XFile(audioFile.path),
+      durationSeconds: 8,
+      cloudinary: CloudinaryService(client: client),
+      saveAudio:
+          ({
+            required conversationId,
+            required messageId,
+            required audioUrl,
+            required durationSeconds,
+          }) async {
+            expect(audioUrl, uploadedUrl);
+          },
+    );
+
+    await delivery.send();
+    client.close();
+
+    expect(delivery.uploadedUrl, uploadedUrl);
+    expect(delivery.isSent, isTrue);
+  });
+
+  test('accepts video URL as resource type evidence when field is omitted', () async {
+    final uploadedUrl =
+        'https://res.cloudinary.com/${CloudinaryService.cloudName}/video/upload/v1/taskmate/voice.m4a';
+    final client = MockClient((_) async {
+      return http.Response(
+        jsonEncode({'format': 'm4a', 'secure_url': uploadedUrl}),
+        200,
+      );
+    });
+    final delivery = AudioMessageDelivery(
+      conversationId: 'direct_alice_bob',
+      messageId: 'audio-no-resource-type',
+      senderId: 'alice',
+      file: XFile(audioFile.path),
+      durationSeconds: 8,
+      cloudinary: CloudinaryService(client: client),
+      saveAudio: ({
+        required conversationId,
+        required messageId,
+        required audioUrl,
+        required durationSeconds,
+      }) async {},
+    );
+
+    await delivery.send();
+    client.close();
+
+    expect(delivery.isSent, isTrue);
+  });
+
   test('retries Firestore with the uploaded URL without uploading again', () async {
     var uploadCount = 0;
     final uploadedUrl =

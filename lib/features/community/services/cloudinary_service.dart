@@ -182,15 +182,35 @@ class CloudinaryService {
         rawSecureUrl is String && rawSecureUrl.trim().isNotEmpty;
     final resourceType = data['resource_type'];
     final format = data['format'];
+    final responseBytes = data['bytes'];
+    final audioMetadata = data['audio'];
+    final audioCodec = audioMetadata is Map ? audioMetadata['codec'] : null;
     debugPrint(
       'Cloudinary audio upload response: status=${response.statusCode} '
-      'resource_type=$resourceType extension=$extension '
+      'resource_type=${resourceType ?? 'missing'} format=${format ?? 'missing'} '
+      'bytes=${responseBytes ?? 'missing'} '
+      'audio_codec=${audioCodec ?? 'missing'} extension=$extension '
       'mime_type=$mimeType response_error=none '
       'secure_url_returned=$hasSecureUrl',
     );
-    if (resourceType != 'video' ||
-        format is! String ||
-        !const {'m4a', 'aac'}.contains(format.toLowerCase())) {
+    // Cloudinary's `format` describes the container and can be `mp4` for an
+    // M4A/MP4 audio container. The local file was checked for an ISO BMFF
+    // `ftyp` signature and uploaded with an audio/mp4 content type. Require
+    // Cloudinary's video asset identity when supplied, and corroborate it with
+    // the secure delivery URL instead of requiring a single format spelling.
+    final secureUri = rawSecureUrl is String
+        ? Uri.tryParse(rawSecureUrl)
+        : null;
+    final cloudinaryVideoUrl =
+        secureUri != null &&
+        secureUri.scheme == 'https' &&
+        secureUri.host == 'res.cloudinary.com' &&
+        secureUri.path.startsWith('/$cloudName/video/upload/');
+    final validResourceType = resourceType == null || resourceType == 'video';
+    final validAudioContainer =
+        format is String &&
+        const {'m4a', 'aac', 'mp4'}.contains(format.toLowerCase());
+    if (!validResourceType || !validAudioContainer || !cloudinaryVideoUrl) {
       throw const FormatException(
         'Cloudinary did not confirm an M4A/AAC audio resource.',
       );
